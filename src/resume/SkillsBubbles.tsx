@@ -25,13 +25,14 @@ interface Skill {
     children: Skill[]
 }
 
+// Category fills come from the page's chart tokens (src/styles/tokens.css).
 const COLORS = [
-    '#e0ac2b',
-    '#e85252',
-    '#6689c6',
-    '#9a6fb0',
-    '#a53253',
-    '#69b3a2',
+    'var(--chart-1)',
+    'var(--chart-2)',
+    'var(--chart-3)',
+    'var(--chart-4)',
+    'var(--chart-5)',
+    'var(--chart-6)',
 ];
 
 interface ISkillsBubblesConfig {
@@ -71,8 +72,8 @@ export function SkillsBubbles(config: ISkillsBubblesConfig) {
         s.skillLevel = levelScale(s.yearStarted)
         return s
     })
-    const height = containerwidth;
     const width = Math.max(containerwidth, 820)
+    const height = Math.round(width * 0.62)
     const margin = 2;
     const labelSize = 15
     const legendRadius = 6;
@@ -80,8 +81,9 @@ export function SkillsBubbles(config: ISkillsBubblesConfig) {
 
     const colorScale = d3.scaleOrdinal<string>().domain(Object.values(TechCategory)).range(COLORS);
 
+    const legendHeight = typesUsed.length * (legendRadius + spacing / 2) + spacing;
     const pack = d3.pack<Skill>()
-        .size([width - margin * 2, height - margin * 2])
+        .size([width - margin * 2, height - legendHeight - margin * 2])
         .padding(3);
 
     const emptyRootNode: Skill = {
@@ -101,30 +103,32 @@ export function SkillsBubbles(config: ISkillsBubblesConfig) {
                 }}
                 width={width}
                 height={height}>
+                <g className="bubbles__pack" role="img" aria-label="Skills sized by years of use, coloured by group" transform={`translate(${margin}, ${legendHeight})`}>
                 {root.leaves().map(n => {
                     const splitname = n.data.name.split(" ")
                     const baseY = (-(labelSize / 2) * splitname.length) + (labelSize / 2)
                     return (
-                        <g transform={`translate(${n.x}, ${n.y})`}>
-                            <circle r={n.r} fill={colorScale(n.data.group)}>
+                        <g key={n.data.name} transform={`translate(${n.x}, ${n.y})`}>
+                            <circle r={n.r} style={{ fill: colorScale(n.data.group) }}>
                                 <title>{`Since ${n.data.yearStarted}`}</title>
                             </circle>
-                            <text textAnchor='middle' dominantBaseline='middle' fontSize={labelSize} clipPath={`circle(${n.r})`} x="0" y="0">
+                            <text textAnchor='middle' dominantBaseline='middle' fontSize={labelSize} clipPath={`circle(${n.r})`} x="0" y="0" style={{ fill: 'var(--chart-label)' }}>
                                 <title>{`Since ${n.data.yearStarted}`}</title>
                                 {splitname.map((s, i) => (
-                                    <tspan x="0" y={baseY + (labelSize * i)}>{s}</tspan>
+                                    <tspan key={i} x="0" y={baseY + (labelSize * i)}>{s}</tspan>
                                 ))}
                             </text>
                         </g>
                     )
                 }
                 )}
-                <g>
+                </g>
+                <g aria-hidden="true">
                     {typesUsed.map((key, i) => (
                         <g key={key} transform={`translate(0, ${i * (legendRadius + spacing / 2)})`}>
                             <circle
                                 r={legendRadius}
-                                fill={colorScale(key)}
+                                style={{ fill: colorScale(key) }}
                                 cx={legendRadius}
                                 cy={legendRadius}
                             />
@@ -133,6 +137,7 @@ export function SkillsBubbles(config: ISkillsBubblesConfig) {
                                 y={legendRadius }
                                 alignmentBaseline="middle"
                                 fontSize={labelSize * .85}
+                                style={{ fill: 'var(--color-ink)' }}
                             >
                                 {key}
                             </text>

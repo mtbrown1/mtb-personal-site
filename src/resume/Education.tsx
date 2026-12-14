@@ -1,6 +1,6 @@
-import { Card, CardHeader } from "@fluentui/react-components";
 import moment from "moment";
-import { getImageFor, useCommonCardStyles } from "./Utils";
+import { JSX } from "react";
+import { getImageFor } from "./Utils";
 
 interface Education {
     schoolName: string;
@@ -10,9 +10,7 @@ interface Education {
     dateAwarded: moment.Moment;
 }
 
-
-
-export function Education() {
+export function Education(): JSX.Element {
     const educations: Array<Education> = [
         {
             schoolName: "Johns Hopkins University",
@@ -28,27 +26,38 @@ export function Education() {
             dateAwarded: moment("Dec 2011", "MMM YYYY")
         }
     ]
-    return <div>
-        {educations.map(edu => <Degree {...edu} />)}
-    </div>
+    return (
+        <section id="education" className="section" aria-labelledby="education-head">
+            <div className="container">
+                <div className="section-head opens">
+                    <h2 id="education-head">Two computer science degrees</h2>
+                </div>
+                <ol className="degrees">
+                    {educations.map(edu => <Degree key={edu.schoolName} {...edu} />)}
+                </ol>
+            </div>
+        </section>
+    );
 }
 
 function Degree(params: Education): JSX.Element {
-    const {schoolName, degreeName, dateAwarded} = params;
-    const commonCardStyles = useCommonCardStyles();
-    return <Card className={commonCardStyles.card}>
-        <CardHeader 
-            className={commonCardStyles.name}
-            header={degreeName}
-            image={<img
-                className={commonCardStyles.logo}
-                src={getImageFor(schoolName)}
-                alt={`${schoolName} logo`}
-            />}
-            description={<div className={commonCardStyles.description}>
-                {dateAwarded.format("MMMM YYYY")}
-            </div>}
-        />
-        <div>{schoolName}</div>
-    </Card>
+    const { schoolName, schoolLocation, degreeName, dateAwarded } = params;
+    return (
+        <li className="degree">
+            <p className="degree__year num">{dateAwarded.format("YYYY")}</p>
+            <p className="degree__month">Awarded {dateAwarded.format("MMMM YYYY")}</p>
+            <h3>{degreeName}</h3>
+            <p className="degree__school">
+                <img
+                    src={getImageFor(schoolName)}
+                    alt={`${schoolName} logo`}
+                    width="40"
+                    height="40"
+                    loading="lazy"
+                />
+                {schoolName}
+            </p>
+            <p className="degree__place">{schoolLocation}</p>
+        </li>
+    );
 }

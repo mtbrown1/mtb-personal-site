@@ -1,6 +1,4 @@
-import { makeStyles, tokens } from "@fluentui/react-components";
-import background from "../assets/background.jpg";
-import backgrounddark from "../assets/backgrounddark.jpg";
+import moment from "moment";
 import css from "../assets/logos/css.svg";
 import d3 from "../assets/logos/d3.svg";
 import elasticsearch from "../assets/logos/elasticsearch.svg";
@@ -14,6 +12,7 @@ import johnshopkinsuniversity from "../assets/logos/johnshopkinsuniversity.svg";
 import jquery from "../assets/logos/jquery.svg";
 import jsx from "../assets/logos/jsx.svg";
 import kafka from "../assets/logos/kafka.svg";
+import kbsolutionsllc from "../assets/logos/kbsolutionsllc.png";
 import kibana from "../assets/logos/kibana.svg";
 import l3harris from "../assets/logos/l3harris.svg";
 import linkedin from "../assets/logos/linkedin.svg";
@@ -32,8 +31,6 @@ import mtbicon from "../assets/mtbicon.svg";
 import mtbiconsmall from "../assets/mtbiconsmall.svg";
 
 const images: { [key: string]: any } = {
-    background,
-    backgrounddark,
     mtbicon,
     mtbiconsmall,
     mtbcanoeing,
@@ -54,6 +51,7 @@ const images: { [key: string]: any } = {
     elasticsearch,
     kibana,
     kafka,
+    kbsolutionsllc,
     l3harris,
     microsoft,
     northropgrumman,
@@ -70,35 +68,14 @@ export function getImage(imagename: string): any {
 };
 
 export function getImageFor(item: string): any {
-    return images[item.toLowerCase().replace(/\s|\./g, "")]
+    return images[item.toLowerCase().replace(/[^a-z0-9]/g, "")]
 }
 
-export const useCommonCardStyles = makeStyles({
-    card: {
-        marginTop: tokens.spacingVerticalM,
-    },
-    description: {
-        fontSize: tokens.fontSizeBase300,
-    },
-    logo: {
-        width: "80px",
-        height: "80px",
-    },
-    name: {
-        fontSize: tokens.fontSizeBase600,
-        fontWeight: tokens.fontWeightBold,
-    },
-    roleBullet: {
-        margin: tokens.spacingHorizontalXS,
-    },
-    roleInfo: {
-        fontSize: tokens.fontSizeBase200,
-    },
-    roleName: {
-        fontSize: tokens.fontSizeBase400,
-        fontWeight: tokens.fontWeightSemibold,
-    },
-    portfolioLink: {
-        maxHeight: "100px",
-    },
-})
+export function slugify(text: string): string {
+    return text.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+/** Years of experience, counted from the first role in April 2010. */
+export function getYearsExperience(): number {
+    return Math.round(moment().diff(moment('2010-04-05'), 'year', true));
+}

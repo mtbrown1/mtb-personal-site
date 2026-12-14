@@ -1,10 +1,32 @@
 [
     {
+        "employerName": "KB Solutions, LLC",
+        "employerStartMonth": "September",
+        "employerStartYear": "2026",
+        "employerEndMonth": "",
+        "employerEndYear": "",
+        "employerLocation": "Fully Remote",
+        "roles": [
+            {
+                "roleName": "Owner and Technical Director",
+                "roleProject": "",
+                "roleStartMonth": "September",
+                "roleStartYear": "2026",
+                "roleEndMonth": "",
+                "roleEndYear": "",
+                "roleBullets": [
+                    "Founded a web design and development business, managing each client project from the first call through requirements, design, development, launch, and ongoing maintenance, delivering two websites to enthusiastic clients with two more in progress.",
+                    "Built fast, responsive websites with TypeScript, React, Node.js, and Vite, using AI-assisted development with Claude Code to implement complex animations and interactive effects, then reviewing and testing all generated code before release."
+                ]
+            }
+        ]
+    },
+    {
         "employerName": "L3Harris",
         "employerStartMonth": "August",
         "employerStartYear": "2025",
-        "employerEndMonth": "",
-        "employerEndYear": "",
+        "employerEndMonth": "September",
+        "employerEndYear": "2026",
         "employerLocation": "Fully Remote",
         "roles": [
             {
@@ -12,8 +34,8 @@
                 "roleProject": "Collaborative Autonomy IR&D",
                 "roleStartMonth": "August",
                 "roleStartYear": "2025",
-                "roleEndMonth": "",
-                "roleEndYear": "",
+                "roleEndMonth": "September",
+                "roleEndYear": "2026",
                 "roleBullets": [
                     "Created ROS2 nodes from scratch using Python, standing up new microservices to run embedded software components, enabling replacement of a core piece of software that was previously filled by a competitor.",
                     "Stood up automated build pipelines in Jenkins for over 20 different software components, often creating individualized Docker containers for the unique build environments, ultimately cutting build times from 30+ minutes to 1-2 minutes.",
