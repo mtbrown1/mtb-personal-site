@@ -1,6 +1,4 @@
-import { Card, CardHeader, CardPreview, Label, List, ListItem, makeStyles, Switch, tokens } from "@fluentui/react-components";
-import { useEffect, useRef, useState } from "react";
-import { isMobile } from "react-device-detect";
+import { JSX, useEffect, useRef, useState } from "react";
 import skillData from '../data/skills.json';
 import { SkillsBubbles } from "./SkillsBubbles";
 import { getImageFor } from "./Utils";
@@ -15,47 +13,8 @@ export interface SkillGroup {
 }
 
 const skills: { [key: string]: SkillGroup } = skillData;
-const ICONSIZE = 120;
 
-const useStyles = makeStyles({
-    category: {
-        fontSize: tokens.fontSizeHero800,
-        fontWeight: tokens.fontWeightBold,
-    },
-    card: {
-        margin: tokens.spacingVerticalM,
-    },
-    cardLogo: {
-        width: `${ICONSIZE}px`,
-        maxHeight: `${ICONSIZE}px`,
-    },
-    cardGroup: {
-        display: "flex",
-        flexDirection: "row",
-        flexWrap: "wrap",
-    },
-    listCategory: {
-        display: "flex",
-    },
-    listCategoryMobile: {
-        display: "flex",
-        flexDirection: "column",
-    },
-    listGroup: {
-        marginRight: tokens.spacingHorizontalXXXL,
-        fontSize: tokens.fontSizeBase500,
-        fontWeight: tokens.fontWeightSemibold,
-    },
-    skillGroup: {
-        fontSize: tokens.fontSizeBase500,
-        fontWeight: tokens.fontWeightSemibold,
-    },
-    skillText: {
-        fontSize: tokens.fontSizeBase400,
-    },
-})
-
-export function Skills() {
+export function Skills(): JSX.Element {
     const [bubbleMode, setBubbleMode] = useState(false)
 
     const containerRef = useRef<HTMLDivElement>(null);
@@ -69,7 +28,7 @@ export function Skills() {
 
         // Observe changes to the container size
         const observer = new ResizeObserver((entries) => {
-            for (let entry of entries) {
+            for (const entry of entries) {
                 setWidth(entry.contentRect.width);
             }
         });
@@ -79,71 +38,78 @@ export function Skills() {
         // Cleanup observer on unmount
         return () => observer.disconnect();
     }, []);
-    return <div ref={containerRef}>
-        {!isMobile && <Switch label="Use Bubble Mode" checked={bubbleMode} onChange={() => setBubbleMode(!bubbleMode)} />}
-        {bubbleMode ? <SkillsBubbles skilldata={skillData} width={width} /> :
 
-            Object.keys(skills).map((category => (
-                <SkillCategory name={category} skillGroups={skills[category]} listFormat={category == "Soft"} />
-            )))
-
-        }
-    </div>
+    return (
+        <section id="skills" className="section" aria-labelledby="skills-head">
+            <div className="container">
+                <div className="section-head section-head--split opens">
+                    <h2 id="skills-head">Skills by year started</h2>
+                    <fieldset className="seg skills__view">
+                        <legend className="visually-hidden">Show skills as</legend>
+                        <input type="radio" name="skill-view" id="skill-view-list" checked={!bubbleMode} onChange={() => setBubbleMode(!bubbleMode)} />
+                        <label htmlFor="skill-view-list">List</label>
+                        <input type="radio" name="skill-view" id="skill-view-bubbles" checked={bubbleMode} onChange={() => setBubbleMode(!bubbleMode)} />
+                        <label htmlFor="skill-view-bubbles">Bubbles</label>
+                    </fieldset>
+                </div>
+                <div ref={containerRef}>
+                    {bubbleMode ?
+                        <div className="bubbles">
+                            <SkillsBubbles skilldata={skillData} width={width} />
+                        </div>
+                        :
+                        <div className="skillcats">
+                            {Object.keys(skills).map(category =>
+                                <SkillCategory key={category} name={category} skillGroups={skills[category]} />
+                            )}
+                        </div>
+                    }
+                </div>
+            </div>
+        </section>
+    );
 }
 
-function SkillCategory(props: { name: string; skillGroups: SkillGroup; listFormat: boolean; hideLogos?: boolean }) {
-    const { name, skillGroups, listFormat } = props;
-    const styles = useStyles();
-    return <Card appearance="subtle">
-        <CardHeader className={styles.category} header={`${name} Skills`} />
-        <div className={listFormat ? (isMobile ? styles.listCategoryMobile : styles.listCategory) : ""}>
-            {Object.keys(skillGroups).map(name => (
-                <SkillGroup name={name} skills={skillGroups[name]} listFormat={listFormat} />
+function SkillCategory(props: { name: string; skillGroups: SkillGroup }): JSX.Element {
+    const { name, skillGroups } = props;
+    return (
+        <div className="skillcat">
+            <h3>{`${name} skills`}</h3>
+            {Object.keys(skillGroups).map(group => (
+                <SkillGroup key={group} name={group} skills={skillGroups[group]} />
             ))}
         </div>
-    </Card>
+    );
 }
 
-function SkillGroup(props: { name: string; skills: Skill[]; listFormat: boolean; hideLogos?: boolean }): JSX.Element {
-    const { name, skills, listFormat } = props;
-    const styles = useStyles()
-    return <Card
-        appearance="subtle"
-        size="large"
-        orientation={"vertical"}
-        className={listFormat ? styles.listGroup : styles.skillGroup}
-    >
-        <CardHeader header={name} />
-        {listFormat ? (
-            <List>
-                {skills.map(skill => (
-                    <ListItem className={styles.skillText}>{skill.name}</ListItem>
-                ))}
-            </List>
-        ) : (
-            <div className={styles.cardGroup}>
-                {skills.map(skill => (
-                    <SkillCard skill={skill} />
-                ))}
-            </div>
-        )}
-    </Card>
-}
-
-function SkillCard(props: { skill: Skill }) {
-    const { skill } = props;
-    const styles = useStyles()
+function SkillGroup(props: { name: string; skills: Skill[] }): JSX.Element {
+    const { name, skills } = props;
     return (
-        <Card appearance="subtle" className={styles.card}>
-            <CardPreview className={styles.cardLogo}>
+        <div className="skillrow">
+            <h4>{name}</h4>
+            <ul className="skillitems">
+                {skills.map(skill => <SkillCard key={skill.name} skill={skill} />)}
+            </ul>
+        </div>
+    );
+}
+
+function SkillCard(props: { skill: Skill }): JSX.Element {
+    const { skill } = props;
+    const logo = getImageFor(skill.name);
+    return (
+        <li>
+            {logo &&
                 <img
-                    className={styles.cardLogo}
-                    src={getImageFor(skill.name)}
-                    alt={skill.name}
-                    title={`${skill.name} since ${skill.yearStarted}`}
+                    src={logo}
+                    alt={`${skill.name} logo`}
+                    width="36"
+                    height="36"
+                    loading="lazy"
                 />
-            </CardPreview>
-            {isMobile && <Label>{skill.name}</Label>}
-        </Card>
-    )
+            }
+            <span className="skill__name">{skill.name}</span>
+            <small>since {skill.yearStarted}</small>
+        </li>
+    );
 }

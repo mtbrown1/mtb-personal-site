@@ -1,7 +1,6 @@
-import { Button, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, DialogTrigger, Field, Input, makeStyles, Spinner, Textarea, tokens } from "@fluentui/react-components";
-import { SendRegular } from "@fluentui/react-icons";
-import { useState } from "react";
+import { JSX, useEffect, useRef, useState } from "react";
 import { sendContactEmail } from "../hooks/sendContactEmail";
+import { SendIcon } from "./Icons";
 
 export interface IContactMeProps {
     show: boolean;
@@ -15,22 +14,7 @@ export interface ContactMeForm {
     message: string;
 }
 
-const useStyles = makeStyles({
-    dialogBackground: {
-        backgroundColor: tokens.colorBrandBackground,
-    },
-    errorMessage: {
-        color: tokens.colorPaletteRedForeground2,
-    },
-    sendButton: {
-        justifyContent: "space-evenly",
-    },
-    sendIcon: {
-        fontSize: tokens.fontSizeBase400,
-    }
-});
-
-export function ContactMe(props: IContactMeProps) {
+export function ContactMe(props: IContactMeProps): JSX.Element {
     const { show, setShow } = props;
     const defaultForm: ContactMeForm = {
         name: "",
@@ -49,8 +33,14 @@ export function ContactMe(props: IContactMeProps) {
     const [showValidation, setShowValidation] = useState(false);
     const [errorMessage, setErrorMessage] = useState("");
     const [formSubmitting, setFormSubmitting] = useState(false);
+    const dialogRef = useRef<HTMLDialogElement>(null);
 
-    const styles = useStyles();
+    useEffect(() => {
+        const dialog = dialogRef.current;
+        if (!dialog) return;
+        if (show && !dialog.open) dialog.showModal();
+        if (!show && dialog.open) dialog.close();
+    }, [show]);
 
     const validateAndSend = () => {
         const newFormValidation = {
@@ -76,6 +66,8 @@ export function ContactMe(props: IContactMeProps) {
         } else {
             setFormValidation(newFormValidation);
             setShowValidation(true);
+            const firstInvalid = (["name", "email", "message"] as const).find(key => !newFormValidation[key]);
+            if (firstInvalid) document.getElementById(`contact-${firstInvalid}`)?.focus();
         }
     }
 
@@ -83,41 +75,53 @@ export function ContactMe(props: IContactMeProps) {
         setForm({ ...form, [name]: value })
     }
 
+    const invalid = (key: keyof typeof formValidation) => showValidation && !formValidation[key];
+
     return (
-        <Dialog open={show} onOpenChange={(_event, data) => setShow(data.open)}>
-            <DialogSurface>
-                <DialogBody>
-                    <DialogTitle>Contact Matt</DialogTitle>
-                    <DialogContent>
-                        <Field label="Name" required validationState={!showValidation || formValidation.name ? "none" : "error"}>
-                            <Input value={form.name} onChange={e => { updateField("name", e.target.value) }} disabled={formSubmitting} />
-                        </Field>
-                        <Field label="Company" >
-                            <Input value={form.company} onChange={e => { updateField("company", e.target.value) }} disabled={formSubmitting} />
-                        </Field>
-                        <Field label="Email" required validationState={!showValidation || formValidation.email ? "none" : "error"}>
-                            <Input value={form.email} onChange={e => { updateField("email", e.target.value) }} disabled={formSubmitting} />
-                        </Field>
-                        <Field label="Message" required validationState={!showValidation || formValidation.message ? "none" : "error"}>
-                            <Textarea value={form.message} onChange={e => { updateField("message", e.target.value) }} disabled={formSubmitting} />
-                        </Field>
-                        <div className={styles.errorMessage}>{errorMessage}</div>
-                    </DialogContent>
-                    <DialogActions>
-                        <Button className={styles.sendButton} appearance="primary" onClick={() => { validateAndSend() }} disabled={formSubmitting} >
-                            Send
-                            {formSubmitting ?
-                                <Spinner size="tiny" />
-                                :
-                                <SendRegular className={styles.sendIcon} />
-                            }
-                        </Button>
-                        <DialogTrigger disableButtonEnhancement>
-                            <Button appearance="secondary" disabled={formSubmitting} >Cancel</Button>
-                        </DialogTrigger>
-                    </DialogActions>
-                </DialogBody>
-            </DialogSurface>
-        </Dialog>
+        <dialog
+            ref={dialogRef}
+            className="dialog"
+            aria-labelledby="contact-title"
+            onClose={() => setShow(false)}
+        >
+            <form
+                className="dialog__body"
+                noValidate
+                onSubmit={e => { e.preventDefault(); validateAndSend(); }}
+            >
+                <h2 id="contact-title">Contact Matt</h2>
+                <div className="field">
+                    <label htmlFor="contact-name">Name <span className="req">(required)</span></label>
+                    <input id="contact-name" name="name" type="text" autoComplete="name" value={form.name} aria-invalid={invalid("name")} aria-describedby="contact-name-help" onChange={e => { updateField("name", e.target.value) }} disabled={formSubmitting} />
+                    <p className="field__help" id="contact-name-help">{invalid("name") ? "Add your name." : ""}</p>
+                </div>
+                <div className="field">
+                    <label htmlFor="contact-company">Company</label>
+                    <input id="contact-company" name="company" type="text" autoComplete="organization" value={form.company} onChange={e => { updateField("company", e.target.value) }} disabled={formSubmitting} />
+                </div>
+                <div className="field">
+                    <label htmlFor="contact-email">Email <span className="req">(required)</span></label>
+                    <input id="contact-email" name="email" type="email" inputMode="email" autoComplete="email" value={form.email} aria-invalid={invalid("email")} aria-describedby="contact-email-help" onChange={e => { updateField("email", e.target.value) }} disabled={formSubmitting} />
+                    <p className="field__help" id="contact-email-help">{invalid("email") ? "Write it as name@example.com." : ""}</p>
+                </div>
+                <div className="field">
+                    <label htmlFor="contact-message">Message <span className="req">(required)</span></label>
+                    <textarea id="contact-message" name="message" value={form.message} aria-invalid={invalid("message")} aria-describedby="contact-message-help" onChange={e => { updateField("message", e.target.value) }} disabled={formSubmitting} />
+                    <p className="field__help" id="contact-message-help">{invalid("message") ? "Add a message." : ""}</p>
+                </div>
+                <p className="form-error" role="alert">{errorMessage}</p>
+                <div className="dialog__actions">
+                    <button type="button" className="btn btn--primary" onClick={() => { validateAndSend() }} disabled={formSubmitting} aria-busy={formSubmitting}>
+                        Send
+                        {formSubmitting ?
+                            <span className="spinner keep-motion" aria-hidden="true" />
+                            :
+                            <SendIcon />
+                        }
+                    </button>
+                    <button type="button" className="btn" disabled={formSubmitting} onClick={() => setShow(false)}>Cancel</button>
+                </div>
+            </form>
+        </dialog>
     )
 }

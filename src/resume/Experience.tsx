@@ -1,12 +1,9 @@
-
-import { Badge, Card, CardHeader, List, ListItem, makeStyles, tokens } from '@fluentui/react-components';
-import { ChevronDown24Filled, ChevronRight24Filled, CircleFilled } from "@fluentui/react-icons";
-import { JSX, useState } from 'react';
-import { isMobile } from 'react-device-detect';
+import { JSX } from 'react';
 import experience from '../data/experience.json';
-import { getImageFor, useCommonCardStyles } from './Utils';
+import { ChevronDownIcon } from './Icons';
+import { getImageFor, slugify } from './Utils';
 
-interface Employer {
+export interface Employer {
     employerName: string;
     employerStartMonth: string;
     employerStartYear: string;
@@ -26,25 +23,28 @@ interface Role {
     roleBullets: string[];
 }
 
-const useStyles = makeStyles({
-    roleBullet: {
-        margin: tokens.spacingHorizontalXS,
-    },
-    roleInfo: {
-        fontSize: tokens.fontSizeBase200,
-    },
-    roleName: {
-        fontSize: tokens.fontSizeBase400,
-        fontWeight: tokens.fontWeightSemibold,
-    },
-})
+export const employers = experience as Employer[];
 
+export function employmentYears(employer: Employer): string {
+    return `${employer.employerStartYear} to ${employer.employerEndYear || "now"}`;
+}
+
+/** Experience: one row per employer, most recent first, each opening onto its roles. */
 export function Experience(): JSX.Element {
-    return <div>
-        {(experience as Employer[]).map(employer =>
-            <Employer {...employer} />
-        )}
-    </div>
+    return (
+        <section id="experience" className="section" aria-labelledby="experience-head">
+            <div className="container">
+                <div className="section-head opens">
+                    <h2 id="experience-head">Experience</h2>
+                </div>
+                <div className="career">
+                    {employers.map(employer =>
+                        <Employer key={employer.employerName} {...employer} />
+                    )}
+                </div>
+            </div>
+        </section>
+    );
 }
 
 function Employer(params: Employer): JSX.Element {
@@ -55,44 +55,36 @@ function Employer(params: Employer): JSX.Element {
         employerEndMonth,
         employerEndYear,
         employerLocation,
-        roles
+        roles,
     } = params;
-    const [isMinimized, setIsMinimized] = useState(false);
-    const commonCardStyles = useCommonCardStyles();
     let endmonth = employerEndMonth + " " + employerEndYear
     if (employerEndMonth == "" && employerEndYear == "") {
         endmonth = "Present"
     }
     return (
-        <Card
-            className={commonCardStyles.card}
-            floatingAction={isMobile ? (
-                isMinimized ?
-                    <ChevronRight24Filled onClick={() => { setIsMinimized(!isMinimized) }} />
-                    :
-                    <ChevronDown24Filled onClick={() => { setIsMinimized(!isMinimized) }} />
-            ) : undefined}
-        >
-            <CardHeader
-                className={commonCardStyles.name}
-                image={<img
-                    className={commonCardStyles.logo}
+        <details id={`exp-${slugify(employerName)}`} className="career__item">
+            <summary className="career__row">
+                <span className="career__years num">{employmentYears(params)}</span>
+                <h3 className="career__name">{employerName}</h3>
+                <span className="career__role">{roles[0].roleName}</span>
+                <span className="career__place">{employerLocation.trim()}</span>
+                <ChevronDownIcon className="career__chevron" />
+            </summary>
+            <div className="career__body">
+                <img
+                    className="career__logo"
                     src={getImageFor(employerName)}
                     alt={`${employerName} logo`}
-                />}
-                header={employerName}
-                description={
-                    <div className={commonCardStyles.description}>
-                        {employerStartMonth} {employerStartYear} - {endmonth}
-                        <br />
-                        {employerLocation}
-                    </div>
-                }
-            />
-            {!isMinimized &&
-                roles.map(role => <Role {...role} showDate={roles.length > 1} />)
-            }
-        </Card>
+                    width="64"
+                    height="64"
+                    loading="lazy"
+                />
+                <div className="career__roles">
+                    <p className="career__dates">{employerStartMonth} {employerStartYear} to {endmonth}</p>
+                    {roles.map(role => <Role key={`${role.roleName}-${role.roleStartYear}`} {...role} showDate={roles.length > 1} />)}
+                </div>
+            </div>
+        </details>
     );
 }
 
@@ -107,28 +99,16 @@ function Role(params: Role & { showDate: boolean }): JSX.Element {
         roleBullets,
         showDate
     } = params
-    const styles = useStyles();
-    return <Card appearance="subtle">
-        <CardHeader
-            className={styles.roleName}
-            header={roleName}
-            description={
-                <div className={styles.roleInfo}>
-                    {roleProject}
-                    <br />
-                    {showDate && `${roleStartMonth} ${roleStartYear} - ${roleEndMonth} ${roleEndYear}`}
-                </div>}
-        />
-        <List>
-            {roleBullets.map(bullet => <ListItem>
-                <Badge
-                    appearance="outline"
-                    size='small'
-                    className={styles.roleBullet}
-                    icon={<CircleFilled />}
-                />
-                {bullet}
-            </ListItem>)}
-        </List>
-    </Card>
+    return (
+        <div className="role">
+            <div className="role__meta">
+                <h4 className={showDate ? undefined : "visually-hidden"}>{roleName}</h4>
+                {roleProject && <p className="role__project">{roleProject}</p>}
+                {showDate && <p className="role__dates">{roleStartMonth} {roleStartYear} to {roleEndMonth} {roleEndYear}</p>}
+            </div>
+            <ul className="role__bullets">
+                {roleBullets.map(bullet => <li key={bullet}>{bullet.trim()}</li>)}
+            </ul>
+        </div>
+    );
 }
